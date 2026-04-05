@@ -87,14 +87,22 @@ export class HUD {
     this.overlayButton.className = "hud-button";
     this.overlayButton.type = "button";
     this.overlayButton.textContent = "Start";
-    
-    this.overlayButton.addEventListener("click", () => {
+
+    this.overlayButton.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+
+    this.overlayButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       onPrimaryAction();
     });
     
     this.overlay.append(this.overlayTitle, this.overlayCopy, this.overlayButton);
 
-    this.root.append(top, crosshair, this.overlay);
+    const scope = this.createScope();
+    this.root.append(top, crosshair, this.overlay, scope);
     this.container.append(this.root);
   }
 
@@ -104,7 +112,6 @@ export class HUD {
     this.healthFill.style.transform = `scaleX(${percentage})`;
     this.healthGhost.style.transform = `scaleX(${percentage})`;
 
-    // Low health effect
     if (percentage < 0.3 && !this.lowHealthActive) {
       this.lowHealthActive = true;
       this.root.classList.add("low-health");
@@ -119,21 +126,62 @@ export class HUD {
   }
 
   public showStart(): void {
+    this.root.classList.remove("has-started");
     this.overlay.classList.remove("hidden");
     this.overlayTitle.textContent = "SCYTHER";
-    this.overlayCopy.textContent = "Engage the digital frontier. Neutralize all rogue entities. Precision is your only ally.";
+    this.overlayCopy.textContent = "Engage the digital frontier. Precision Sniper Unit M14 identified. High damage output, low fire rate. Exterminate with extreme prejudice.";
     this.overlayButton.textContent = "Initialize";
   }
 
   public showGameOver(kills: number): void {
+    this.root.classList.remove("has-started");
     this.overlay.classList.remove("hidden");
     this.overlayTitle.textContent = "CRITICAL FAILURE";
-    this.overlayCopy.textContent = `Termination sequence complete. Data points collected: ${kills} hostiles neutralized.`;
+    this.overlayCopy.textContent = `Termination sequence complete. Data points collected: ${kills} hostiles neutralized with M14 Precision Gear.`;
     this.overlayButton.textContent = "Reboot";
+  }
+
+  public updateScoping(isScoping: boolean): void {
+    if (isScoping) {
+      this.root.classList.add("is-scoping");
+    } else {
+      this.root.classList.remove("is-scoping");
+    }
   }
 
   public hideOverlay(): void {
     this.overlay.classList.add("hidden");
+    this.root.classList.add("has-started");
+  }
+
+  private createScope(): HTMLElement {
+    const scope = document.createElement("div");
+    scope.className = "sniper-scope";
+
+    const vignette = document.createElement("div");
+    vignette.className = "scope-vignette";
+
+    const reticle = document.createElement("div");
+    reticle.className = "scope-reticle";
+
+    const inner = document.createElement("div");
+    inner.className = "scope-inner";
+
+    const dot = document.createElement("div");
+    dot.className = "scope-dot";
+
+    const uiLeft = document.createElement("div");
+    uiLeft.className = "scope-ui-left";
+    uiLeft.innerHTML = "ELV: +12<br>WND: -04<br>HDG: 284&#176;";
+
+    const uiRight = document.createElement("div");
+    uiRight.className = "scope-ui-right";
+    uiRight.innerHTML = "MAG: 10/10<br>CAL: 7.62<br>DIST: 0.8km";
+
+    inner.append(dot);
+    reticle.append(inner);
+    scope.append(vignette, reticle, uiLeft, uiRight);
+    return scope;
   }
 
   public pulseShot(): void {
@@ -143,4 +191,3 @@ export class HUD {
     }, 100);
   }
 }
-

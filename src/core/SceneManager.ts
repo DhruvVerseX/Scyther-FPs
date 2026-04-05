@@ -26,6 +26,7 @@ export class SceneManager {
     this.setupLights();
     this.buildMap();
     this.buildWeaponModel();
+    this.scene.add(this.camera);
   }
 
   public render(): void {
@@ -96,30 +97,50 @@ export class SceneManager {
 
   private buildWeaponModel(): void {
     const weaponGroup = new THREE.Group();
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metalness: 0.82, roughness: 0.22 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.9 });
 
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.18, 0.18, 0.6),
-      new THREE.MeshStandardMaterial({ color: 0x2f2f34, metalness: 0.65, roughness: 0.34 })
-    );
-    body.position.set(0.28, -0.28, -0.62);
+    // Main Receiver / Action
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.65), metalMat);
+    receiver.position.set(0.32, -0.35, -0.65);
 
-    const barrel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.04, 0.04, 0.4, 16),
-      new THREE.MeshStandardMaterial({ color: 0x151515, metalness: 0.8, roughness: 0.2 })
-    );
-    barrel.rotation.z = Math.PI / 2;
-    barrel.position.set(0.28, -0.24, -0.92);
+    // M14 Wood Stock (Long base)
+    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.8), woodMat);
+    stock.position.set(0.32, -0.4, -0.45);
+    
+    // Buttstock (Tapered end)
+    const butt = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.22, 0.35), woodMat);
+    butt.position.set(0.32, -0.38, -0.15);
 
-    const grip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.11, 0.2, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0x87482d, roughness: 0.8 })
-    );
-    grip.position.set(0.23, -0.4, -0.52);
-    grip.rotation.z = -0.28;
+    // Barrel (Longer for Sniper)
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.85, 12), metalMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0.32, -0.3, -1.25);
 
-    this.muzzleFlash.position.set(0.28, -0.24, -1.08);
-    weaponGroup.add(body, barrel, grip, this.muzzleFlash);
+    // Scope Base
+    const scopeMount = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.15), metalMat);
+    scopeMount.position.set(0.32, -0.22, -0.65);
+
+    // Sniper Scope (Cylindrical)
+    const scopeTube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.45, 16), metalMat);
+    scopeTube.rotation.x = Math.PI / 2;
+    scopeTube.position.set(0.32, -0.16, -0.6);
+
+    // Scope Lenses (Neon Cyan for HUD feel)
+    const lensMat = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+    const lensFront = new THREE.Mesh(new THREE.CircleGeometry(0.04, 16), lensMat);
+    lensFront.position.set(0.32, -0.16, -0.825);
+    lensFront.rotation.y = Math.PI;
+
+    // Magazine
+    const mag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.18), metalMat);
+    mag.position.set(0.32, -0.5, -0.75);
+    mag.rotation.x = 0.2;
+
+    // Muzzle Flash Postion
+    this.muzzleFlash.position.set(0.32, -0.3, -1.68);
+
+    weaponGroup.add(receiver, stock, butt, barrel, scopeMount, scopeTube, lensFront, mag, this.muzzleFlash);
     this.camera.add(weaponGroup);
-    this.scene.add(this.camera);
   }
 }

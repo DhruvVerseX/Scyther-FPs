@@ -7,10 +7,13 @@ export class Controls {
     backward: false,
     left: false,
     right: false,
-    jump: false
+    jump: false,
+    sprint: false,
+    scoping: false
   };
 
-  private readonly euler = new THREE.Euler(0, 0, 0, "YXZ");
+  private yaw = 0;
+  private pitch = 0;
   private readonly onMouseMove = (event: MouseEvent): void => {
     if (!this.isLocked) {
       return;
@@ -19,15 +22,24 @@ export class Controls {
     const movementX = event.movementX || 0;
     const movementY = event.movementY || 0;
 
-    this.euler.setFromQuaternion(this.camera.quaternion);
-    this.euler.y -= movementX * this.mouseSensitivity;
-    this.euler.x -= movementY * this.mouseSensitivity;
-    this.euler.x = clamp(this.euler.x, -Math.PI / 2, Math.PI / 2);
-    this.camera.quaternion.setFromEuler(this.euler);
+    this.yaw -= movementX * this.mouseSensitivity;
+    this.pitch -= movementY * this.mouseSensitivity;
+    this.pitch = clamp(this.pitch, -Math.PI / 2, Math.PI / 2);
+    this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
   };
 
   private readonly onPointerLockChange = (): void => {
     this.isLocked = document.pointerLockElement === this.target;
+  };
+
+  private readonly onMouseDown = (event: MouseEvent): void => {
+    if (event.button === 2) { // Right click
+      this.keys.scoping = !this.keys.scoping;
+    }
+  };
+
+  private readonly onContextMenu = (event: MouseEvent): void => {
+    event.preventDefault();
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -51,6 +63,10 @@ export class Controls {
       case "Space":
         event.preventDefault();
         this.keys.jump = true;
+        break;
+      case "ShiftLeft":
+      case "ShiftRight":
+        this.keys.sprint = true;
         break;
     }
   };
@@ -77,6 +93,10 @@ export class Controls {
         event.preventDefault();
         this.keys.jump = false;
         break;
+      case "ShiftLeft":
+      case "ShiftRight":
+        this.keys.sprint = false;
+        break;
     }
   };
 
@@ -86,10 +106,14 @@ export class Controls {
   constructor(
     private readonly target: HTMLElement,
     private readonly camera: THREE.Camera
-  ) {}
+  ) {
+    this.resetLook();
+  }
 
   public connect(): void {
     this.target.addEventListener("click", this.lock);
+    this.target.addEventListener("mousedown", this.onMouseDown);
+    document.addEventListener("contextmenu", this.onContextMenu);
     document.addEventListener("mousemove", this.onMouseMove);
     document.addEventListener("pointerlockchange", this.onPointerLockChange);
     document.addEventListener("keydown", this.onKeyDown);
@@ -98,6 +122,8 @@ export class Controls {
 
   public disconnect(): void {
     this.target.removeEventListener("click", this.lock);
+    this.target.removeEventListener("mousedown", this.onMouseDown);
+    document.removeEventListener("contextmenu", this.onContextMenu);
     document.removeEventListener("mousemove", this.onMouseMove);
     document.removeEventListener("pointerlockchange", this.onPointerLockChange);
     document.removeEventListener("keydown", this.onKeyDown);
@@ -113,9 +139,15 @@ export class Controls {
     return true;
   }
 
+  public resetLook(): void {
+    this.yaw = 0;
+    this.pitch = 0;
+    this.camera.rotation.set(0, 0, 0, "YXZ");
+  }
+
   public lock = (): void => {
     this.target.tabIndex = 0;
     this.target.focus();
-    void this.target.requestPointerLock();
+    this.target.requestPointerLock();
   };
 }

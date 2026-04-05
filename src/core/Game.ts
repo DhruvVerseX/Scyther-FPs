@@ -92,6 +92,7 @@ export class Game {
     const delta = Math.min(this.clock.getDelta(), 0.05);
 
     if (this.hasStarted && !this.isGameOver) {
+      this.hud.updateScoping(this.controls.keys.scoping);
       this.player.update(delta);
       this.enemyManager.update(delta, this.player.position, (amount) => {
         this.player.damage(amount);
@@ -116,12 +117,13 @@ export class Game {
 
   private handlePrimaryAction(): void {
     this.killCount = 0;
-    this.hasStarted = false;
+    this.hasStarted = true;
     this.isGameOver = false;
     this.player.reset();
     this.enemyManager.reset();
     this.hud.setKills(this.killCount);
     this.hud.setHealth(this.player.health.current, this.player.health.max);
+    this.hud.hideOverlay();
     this.controls.lock();
   }
 }

@@ -3,7 +3,8 @@ import { EnemyManager } from "../enemy/EnemyManager";
 import {
   MUZZLE_FLASH_DURATION,
   SHOOT_COOLDOWN,
-  WEAPON_RANGE
+  WEAPON_RANGE,
+  WEAPON_DAMAGE
 } from "../utils/Constants";
 
 export class ShootingSystem {
@@ -41,7 +42,7 @@ export class ShootingSystem {
     );
 
     if (intersections[0]) {
-      this.enemyManager.handleShot(intersections[0].object, 18);
+      this.enemyManager.handleShot(intersections[0].object, WEAPON_DAMAGE);
     }
   }
 }
